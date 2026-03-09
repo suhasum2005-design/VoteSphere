@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Identity Verification — VoteSphere</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <div class="brand-icon">🗳️</div>
+                <div>
+                    <div class="brand-name">Vote<span>Sphere</span></div>
+                </div>
+            </a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto align-items-center gap-1">
+                    <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/verify">Verify Identity</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/login">Login</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="container mt-3">
+        {% for cat, msg in messages %}
+        <div class="alert-vs alert-{{ cat if cat != 'message' else 'info' }}">
+            <i class="bi bi-info-circle"></i> {{ msg }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <div class="page-header">
+        <div class="container">
+            <div class="d-flex align-items-center gap-3">
+                <div class="feature-icon mb-0"
+                    style="background:rgba(21,101,192,0.15);width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem">
+                    🪪</div>
+                <div>
+                    <h1 class="mb-0">Identity Verification</h1>
+                    <p class="text-muted-vs mb-0" style="font-size:.9rem">Step 1 of 3 — Verify your Aadhaar & Voter ID
+                        before registration</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container py-4">
+        <!-- Progress Steps -->
+        <div class="row justify-content-center mb-4">
+            <div class="col-lg-8">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="d-flex align-items-center gap-2 flex-1">
+                        <div id="step1-indicator"
+                            style="width:32px;height:32px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:#fff;flex-shrink:0">
+                            1</div>
+                        <div style="font-size:.85rem;font-weight:600;color:#fff">Enter Details</div>
+                    </div>
+                    <div style="flex:1;height:2px;background:var(--border)" id="prog1"></div>
+                    <div class="d-flex align-items-center gap-2 flex-1">
+                        <div id="step2-indicator"
+                            style="width:32px;height:32px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:600;color:var(--text-muted);flex-shrink:0">
+                            2</div>
+                        <div style="font-size:.85rem;font-weight:600;color:var(--text-muted)" id="step2-label">Verify
+                            OTP</div>
+                    </div>
+                    <div style="flex:1;height:2px;background:var(--border)"></div>
+                    <div class="d-flex align-items-center gap-2">
+                        <div
+                            style="width:32px;height:32px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:600;color:var(--text-muted);flex-shrink:0">
+                            3</div>
+                        <div style="font-size:.85rem;font-weight:600;color:var(--text-muted)">Register</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+
+                <!-- Step 1: Enter Details -->
+                <div id="step-details" class="glass-card p-4">
+                    <h5 style="color:#fff;font-weight:700;margin-bottom:1.5rem">
+                        <i class="bi bi-person-vcard text-accent me-2"></i>Verify Your Identity
+                    </h5>
+
+                    <div id="msg-details"></div>
+
+                    <form id="form-details">
+                        <div class="form-group">
+                            <label class="form-label">Aadhaar Number *</label>
+                            <input type="text" class="form-control-vs" id="aadhaar" name="aadhaar"
+                                placeholder="Enter 12-digit Aadhaar number" maxlength="12" pattern="\d{12}">
+                            <div style="font-size:.75rem;color:var(--text-muted);margin-top:.4rem">
+                                <i class="bi bi-shield-lock"></i> Your Aadhaar is encrypted and never stored in plain
+                                text
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Voter ID *</label>
+                            <input type="text" class="form-control-vs" id="voter_id" name="voter_id"
+                                placeholder="e.g. ABC1234567" maxlength="20">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Mobile Number *</label>
+                            <div class="input-group-vs">
+                                <div class="form-control-vs" style="max-width:70px;text-align:center;flex-shrink:0">+91
+                                </div>
+                                <input type="text" class="form-control-vs" id="mobile" name="mobile"
+                                    placeholder="10-digit mobile" maxlength="10" pattern="\d{10}">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary-vs w-100" id="btn-send-otp">
+                            <i class="bi bi-send"></i> Send OTP
+                        </button>
+                    </form>
+
+                    <!-- Demo OTP info -->
+                    <div id="demo-otp-box" class="alert-vs alert-info mt-3" style="display:none">
+                        <i class="bi bi-lightbulb"></i>
+                        <div>
+                            <strong>Demo Mode</strong> — Your OTP is: <span id="demo-otp-val"
+                                style="font-weight:700;letter-spacing:.3rem;font-size:1.1rem"></span>
+                            <br><small>(In production, OTP is sent via SMS)</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: OTP Verification -->
+                <div id="step-otp" class="glass-card p-4" style="display:none">
+                    <h5 style="color:#fff;font-weight:700;margin-bottom:.5rem">
+                        <i class="bi bi-phone text-accent me-2"></i>Enter OTP
+                    </h5>
+                    <p class="text-muted-vs mb-3" style="font-size:.9rem">
+                        A 6-digit OTP has been sent to your registered mobile number.
+                    </p>
+
+                    <!-- Demo OTP Banner on Step 2 -->
+                    <div id="demo-otp-box-step2"
+                        style="display:none;background:rgba(33,150,243,0.15);border:1.5px solid rgba(33,150,243,0.4);border-radius:12px;padding:1rem 1.2rem;margin-bottom:1.2rem">
+                        <div
+                            style="color:#64b5f6;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.4rem">
+                            <i class="bi bi-lightbulb-fill me-1"></i> Demo Mode — No SMS Sent
+                        </div>
+                        <div style="color:#fff;font-size:1rem">Your OTP is:</div>
+                        <div id="demo-otp-big"
+                            style="font-size:2rem;font-weight:900;letter-spacing:.5rem;color:#FFD54F;margin:.3rem 0">
+                        </div>
+                        <div style="color:var(--text-muted);font-size:.78rem">This OTP has been auto-filled below. In
+                            production, it would be sent via SMS.</div>
+                    </div>
+
+                    <div id="msg-otp"></div>
+                    <div class="form-group">
+                        <label class="form-label">6-Digit OTP</label>
+                        <input type="text" class="form-control-vs otp-input" id="otp-field" placeholder="● ● ● ● ● ●"
+                            maxlength="6" pattern="\d{6}">
+                    </div>
+                    <button class="btn-primary-vs w-100 mb-2" id="btn-verify-otp">
+                        <i class="bi bi-shield-check"></i> Verify OTP
+                    </button>
+                    <button class="btn-outline-vs w-100" id="btn-resend-otp" style="padding:.6rem">
+                        <i class="bi bi-arrow-repeat"></i> Resend OTP
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- Info Panel -->
+            <div class="col-lg-4 mt-4 mt-lg-0">
+                <div class="card-vs mb-3">
+                    <h6 style="color:#fff;font-weight:700;margin-bottom:1rem"><i
+                            class="bi bi-info-circle text-accent me-2"></i>What We Verify</h6>
+                    <ul style="color:var(--text-muted);font-size:.85rem;padding-left:1.2rem;margin:0">
+                        <li class="mb-2">Aadhaar number linked to your mobile</li>
+                        <li class="mb-2">Voter ID registration in electoral rolls</li>
+                        <li class="mb-2">Identity uniqueness — prevent duplicate registration</li>
+                        <li>OTP from registered mobile number</li>
+                    </ul>
+                </div>
+                <div class="card-vs" style="border-color:rgba(102,187,106,0.3)">
+                    <h6 style="color:#fff;font-weight:700;margin-bottom:1rem"><i
+                            class="bi bi-lock-fill text-success me-2"></i>Your Data is Safe</h6>
+                    <p style="color:var(--text-muted);font-size:.85rem;margin:0">
+                        All identity data is encrypted using SHA-256 before storage.
+                        Your Aadhaar and Voter ID are never exposed in plain text.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer mt-5">
+        <div class="container">🗳️ <strong>VoteSphere</strong> · Secured by AI & Blockchain</div>
+            <div class="container mt-1" style="font-size:.8rem;color:var(--text-muted)">Developed By: <a href="mailto:candoanything05@gmail.com" style="color:var(--accent-glow);text-decoration:none">candoanything05@gmail.com</a></div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const formDetails = document.getElementById('form-details');
+        const stepDetails = document.getElementById('step-details');
+        const stepOTP = document.getElementById('step-otp');
+        const msgDetails = document.getElementById('msg-details');
+        const msgOTP = document.getElementById('msg-otp');
+        const step2Ind = document.getElementById('step2-indicator');
+        const step2Lbl = document.getElementById('step2-label');
+
+        function showMsg(el, type, text) {
+            el.innerHTML = `<div class="alert-vs alert-${type} mb-3"><i class="bi bi-${type === 'success' ? 'check-circle' : 'exclamation-triangle'}"></i> ${text}</div>`;
+        }
+
+        formDetails.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-send-otp');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Sending...';
+
+            const fd = new FormData();
+            fd.append('action', 'send_otp');
+            fd.append('aadhaar', document.getElementById('aadhaar').value.trim());
+            fd.append('voter_id', document.getElementById('voter_id').value.trim());
+            fd.append('mobile', document.getElementById('mobile').value.trim());
+
+            const res = await fetch('/verify', { method: 'POST', body: fd });
+            const data = await res.json();
+
+            if (data.success) {
+                showMsg(msgDetails, 'success', data.message);
+                const demoOtp = data.demo_otp || '';
+                setTimeout(() => {
+                    stepDetails.style.display = 'none';
+                    stepOTP.style.display = 'block';
+                    step2Ind.style.background = 'var(--accent)';
+                    step2Ind.style.color = '#fff';
+                    step2Lbl.style.color = '#fff';
+                    document.getElementById('prog1').style.background = 'var(--accent)';
+                    // Show OTP prominently on step 2 and auto-fill
+                    if (demoOtp) {
+                        document.getElementById('demo-otp-box-step2').style.display = 'block';
+                        document.getElementById('demo-otp-big').textContent = demoOtp;
+                        document.getElementById('otp-field').value = demoOtp;
+                    }
+                }, 1500);
+            } else {
+                showMsg(msgDetails, 'danger', data.message);
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-send"></i> Send OTP';
+            }
+        });
+
+        document.getElementById('btn-verify-otp').addEventListener('click', async () => {
+            const btn = document.getElementById('btn-verify-otp');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Verifying...';
+
+            const fd = new FormData();
+            fd.append('action', 'verify_otp');
+            fd.append('otp', document.getElementById('otp-field').value.trim());
+
+            const res = await fetch('/verify', { method: 'POST', body: fd });
+            const data = await res.json();
+
+            if (data.success) {
+                showMsg(msgOTP, 'success', data.message);
+                setTimeout(() => window.location.href = '/register', 1500);
+            } else {
+                showMsg(msgOTP, 'danger', data.message);
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-shield-check"></i> Verify OTP';
+            }
+        });
+
+        document.getElementById('btn-resend-otp').addEventListener('click', () => {
+            stepOTP.style.display = 'none';
+            stepDetails.style.display = 'block';
+            msgDetails.innerHTML = '';
+            document.getElementById('btn-send-otp').disabled = false;
+            document.getElementById('btn-send-otp').innerHTML = '<i class="bi bi-send"></i> Send OTP';
+        });
+    </script>
+</body>
+
+</html>

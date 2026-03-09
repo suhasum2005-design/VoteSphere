@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — VoteSphere</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <div class="brand-icon">🗳️</div>
+                <div>
+                    <div class="brand-name">Vote<span>Sphere</span></div>
+                </div>
+            </a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto gap-1">
+                    <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/verify">Register</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="container mt-3">
+        {% for cat, msg in messages %}
+        <div class="alert-vs alert-{{ cat if cat != 'message' else 'info' }}"><i class="bi bi-info-circle"></i> {{ msg
+            }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <div class="min-vh-100 d-flex align-items-center py-5">
+        <div class="container">
+            <div class="row justify-content-center align-items-center g-5">
+                <!-- Left Info -->
+                <div class="col-lg-5 d-none d-lg-block">
+                    <div class="hero-badge mb-4">
+                        <span class="live-dot"></span> Secure Login Portal
+                    </div>
+                    <h2
+                        style="font-family:'Rajdhani',sans-serif;font-size:2.5rem;font-weight:700;color:#fff;line-height:1.2;margin-bottom:1rem">
+                        Welcome Back to<br><span style="color:var(--gold)">VoteSphere</span>
+                    </h2>
+                    <p style="color:var(--text-muted);font-size:.95rem;line-height:1.8;margin-bottom:2rem">
+                        Login to access your voter dashboard, cast your vote, and monitor election results in real-time.
+                    </p>
+                    <div class="d-flex flex-column gap-3">
+                        {% for icon, text in [('🔐','Military-grade bcrypt password encryption'),('🤖','AI fraud
+                        detection on every login'),('⛓️','All votes logged to immutable blockchain')] %}
+                        <div class="d-flex align-items-center gap-3"
+                            style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1rem">
+                            <span style="font-size:1.3rem">{{ icon }}</span>
+                            <span style="color:var(--text-muted);font-size:.85rem">{{ text }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Login Form -->
+                <div class="col-lg-5 col-md-8">
+                    <div class="glass-card p-4">
+                        <div class="text-center mb-4">
+                            <div
+                                style="width:56px;height:56px;background:linear-gradient(135deg,var(--accent),var(--accent-light));border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin:0 auto .75rem">
+                                🗳️</div>
+                            <h4 style="color:#fff;font-weight:700;margin-bottom:.25rem">Sign In</h4>
+                            <p style="color:var(--text-muted);font-size:.85rem">Election Commission of India ·
+                                VoteSphere Portal</p>
+                        </div>
+
+                        <form method="POST" action="/login" id="login-form">
+                            <div class="form-group">
+                                <label class="form-label">Email or Voter ID</label>
+                                <div style="position:relative">
+                                    <i class="bi bi-person"
+                                        style="position:absolute;left:.9rem;top:50%;transform:translateY(-50%);color:var(--text-muted)"></i>
+                                    <input type="text" class="form-control-vs" name="identifier" id="identifier"
+                                        placeholder="your@email.com or Voter ID" required style="padding-left:2.5rem">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Password</label>
+                                <div style="position:relative">
+                                    <i class="bi bi-lock"
+                                        style="position:absolute;left:.9rem;top:50%;transform:translateY(-50%);color:var(--text-muted)"></i>
+                                    <input type="password" class="form-control-vs" name="password" id="login-pwd"
+                                        placeholder="Your password" required
+                                        style="padding-left:2.5rem;padding-right:3rem">
+                                    <button type="button" onclick="toggleLP()"
+                                        style="position:absolute;right:.8rem;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer">
+                                        <i class="bi bi-eye" id="lp-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn-primary-vs w-100 mb-3" id="btn-login">
+                                <i class="bi bi-box-arrow-in-right"></i> Login Securely
+                            </button>
+                        </form>
+
+                        <hr class="divider">
+                        <p class="text-center" style="font-size:.85rem;color:var(--text-muted);margin:0">
+                            New voter? <a href="/verify" style="color:var(--accent-glow);font-weight:600">Verify
+                                Identity & Register</a>
+                        </p>
+
+                        <!-- Admin hint -->
+                        <div class="alert-vs alert-info mt-3" style="font-size:.8rem">
+                            <i class="bi bi-shield-lock"></i>
+                            <div>
+                                <strong>Demo Admin:</strong> admin@votesphere.gov / admin123
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleLP() {
+            const i = document.getElementById('login-pwd');
+            const e = document.getElementById('lp-eye');
+            i.type = i.type === 'password' ? 'text' : 'password';
+            e.className = i.type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash';
+        }
+        document.getElementById('login-form').addEventListener('submit', () => {
+            const btn = document.getElementById('btn-login');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Authenticating...';
+        });
+    </script>
+    <footer class="footer mt-3" style="text-align:center">
+        <div class="container">🗳️ <strong>VoteSphere</strong> · Secured by AI &amp; Blockchain</div>
+        <div class="container mt-1" style="font-size:.8rem;color:var(--text-muted)">Developed By: <a
+                href="mailto:candoanything05@gmail.com"
+                style="color:var(--accent-glow);text-decoration:none">candoanything05@gmail.com</a></div>
+    </footer>
+</body>
+
+</html>

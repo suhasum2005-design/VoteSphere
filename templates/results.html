@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Election Results — VoteSphere</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <div class="brand-icon">🗳️</div>
+                <div>
+                    <div class="brand-name">Vote<span>Sphere</span></div>
+                </div>
+            </a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto gap-1">
+                    <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/results">Results</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/blockchain">Blockchain</a></li>
+                    {% if session.user_id %}
+                    <li class="nav-item"><a class="nav-link btn-nav-login ms-2" href="/logout">Logout</a></li>
+                    {% else %}
+                    <li class="nav-item"><a class="nav-link btn-nav-login ms-2" href="/login">Login</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="page-header">
+        <div class="container">
+            <div class="d-flex align-items-center gap-3">
+                <div style="font-size:2rem">📊</div>
+                <div>
+                    <h1 class="mb-0">Live Election Results</h1>
+                    <p class="text-muted-vs mb-0">
+                        <span class="live-dot me-1"></span> Real-time · Total Votes: <strong
+                            style="color:var(--accent-glow)">{{ total_votes }}</strong>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container py-4">
+        {% if candidates %}
+        <!-- Leader Card -->
+        {% set winner = candidates[0] %}
+        {% if winner.vote_count > 0 %}
+        <div class="glass-card p-4 mb-4"
+            style="background:linear-gradient(135deg,rgba(255,215,0,0.08),rgba(10,22,40,0.9));border-color:rgba(255,215,0,0.3)">
+            <div class="d-flex align-items-center gap-4">
+                <div style="font-size:3rem">{{ winner.symbol }}</div>
+                <div class="flex-1">
+                    <div
+                        style="color:var(--gold);font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:1px">
+                        🏆 Current Leader</div>
+                    <div style="color:#fff;font-size:1.5rem;font-weight:800;font-family:'Rajdhani',sans-serif">{{
+                        winner.name }}</div>
+                    <div style="color:var(--text-muted);font-size:.9rem">{{ winner.party }}</div>
+                </div>
+                <div class="text-center">
+                    <div style="font-size:2.5rem;font-weight:800;color:#fff;font-family:'Rajdhani',sans-serif">{{
+                        winner.vote_count }}</div>
+                    <div style="color:var(--text-muted);font-size:.8rem">votes</div>
+                    {% if total_votes > 0 %}
+                    <div class="badge-vs badge-gold mt-1">{{ "%.1f"|format(winner.vote_count / total_votes * 100) }}%
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="row g-4">
+            <!-- Bar Results -->
+            <div class="col-lg-7">
+                <div class="card-vs">
+                    <h6 style="color:#fff;font-weight:700;margin-bottom:1.5rem"><i
+                            class="bi bi-bar-chart me-2 text-accent"></i>Vote Distribution</h6>
+                    {% for c in candidates %}
+                    {% set pct = (c.vote_count / total_votes * 100) if total_votes > 0 else 0 %}
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <div class="d-flex align-items-center gap-2">
+                                <span>{{ c.symbol }}</span>
+                                <div>
+                                    <div style="color:#fff;font-weight:600;font-size:.95rem">{{ c.name }}</div>
+                                    <div style="color:var(--text-muted);font-size:.75rem">{{ c.party }}</div>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <div style="color:#fff;font-weight:700">{{ c.vote_count }}</div>
+                                <div style="color:var(--text-muted);font-size:.75rem">{{ "%.1f"|format(pct) }}%</div>
+                            </div>
+                        </div>
+                        <div class="progress-vs">
+                            <div class="progress-bar-vs"
+                                style="width:{{ pct }}%;background:{% if loop.index == 1 %}linear-gradient(90deg,var(--gold),#f9a825){% elif loop.index == 2 %}linear-gradient(90deg,var(--accent),var(--accent-light)){% elif loop.index == 3 %}linear-gradient(90deg,var(--success),#43a047){% else %}linear-gradient(90deg,var(--info),#0288d1){% endif %}">
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Pie Chart -->
+            <div class="col-lg-5">
+                <div class="card-vs">
+                    <h6 style="color:#fff;font-weight:700;margin-bottom:1.5rem"><i
+                            class="bi bi-pie-chart me-2 text-gold"></i>Vote Share</h6>
+                    {% if total_votes > 0 %}
+                    <canvas id="pie-chart" height="260"></canvas>
+                    {% else %}
+                    <div class="text-center py-5" style="color:var(--text-muted)">
+                        <i class="bi bi-pie-chart" style="font-size:3rem;display:block;margin-bottom:.75rem"></i>
+                        No votes cast yet
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Candidate Table -->
+        <div class="card-vs mt-4">
+            <h6 style="color:#fff;font-weight:700;margin-bottom:1.25rem"><i
+                    class="bi bi-table me-2 text-accent"></i>Detailed Results</h6>
+            <div class="table-responsive">
+                <table class="table-vs">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Candidate</th>
+                            <th>Party</th>
+                            <th>Votes</th>
+                            <th>Share</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in candidates %}
+                        {% set pct = (c.vote_count / total_votes * 100) if total_votes > 0 else 0 %}
+                        <tr>
+                            <td>
+                                {% if loop.index == 1 and c.vote_count > 0 %}
+                                <span class="badge-vs badge-gold">#1 🏆</span>
+                                {% else %}
+                                <span style="color:var(--text-muted)">#{{ loop.index }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span>{{ c.symbol }}</span>
+                                    <strong style="color:#fff">{{ c.name }}</strong>
+                                </div>
+                            </td>
+                            <td><span style="color:var(--text-muted)">{{ c.party }}</span></td>
+                            <td><strong style="color:#fff">{{ c.vote_count }}</strong></td>
+                            <td>
+                                <span
+                                    class="badge-vs {% if loop.index == 1 and c.vote_count > 0 %}badge-gold{% else %}badge-info{% endif %}">
+                                    {{ "%.1f"|format(pct) }}%
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <p style="color:var(--text-muted)">No candidates in this election yet.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <footer class="footer mt-5">
+        <div class="container">🗳️ <strong>VoteSphere</strong> · Secured by AI & Blockchain</div>
+            <div class="container mt-1" style="font-size:.8rem;color:var(--text-muted)">Developed By: <a href="mailto:candoanything05@gmail.com" style="color:var(--accent-glow);text-decoration:none">candoanything05@gmail.com</a></div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    {% if total_votes > 0 %}
+    <script>
+        const ctx = document.getElementById('pie-chart').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: [{% for c in candidates %}'{{ c.name }}'{% if not loop.last %}, {% endif %}{% endfor %}],
+            datasets: [{
+                data: [{% for c in candidates %}{{ c.vote_count }}{% if not loop.last %}, {% endif %} {% endfor %}],
+        backgroundColor: ['#ffd700', '#1565c0', '#66bb6a', '#42a5f5'],
+            borderColor: '#0a1628', borderWidth: 3
+      }]
+    },
+        options: {
+            responsive: true, cutout: '65%',
+                plugins: {
+                legend: { position: 'bottom', labels: { color: '#90a4ae', padding: 15, font: { size: 12 } } }
+            }
+        }
+  });
+    </script>
+    {% endif %}
+</body>
+
+</html>

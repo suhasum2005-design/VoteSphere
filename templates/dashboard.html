@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voter Dashboard — VoteSphere</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <div class="brand-icon">🗳️</div>
+                <div>
+                    <div class="brand-name">Vote<span>Sphere</span></div>
+                </div>
+            </a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto align-items-center gap-1">
+                    <li class="nav-item"><a class="nav-link active" href="/dashboard">Dashboard</a></li>
+                    {% if not session.has_voted %}
+                    <li class="nav-item"><a class="nav-link btn-nav-login ms-2" href="/vote"><i
+                                class="bi bi-ballot"></i> Cast Vote</a></li>
+                    {% endif %}
+                    <li class="nav-item"><a class="nav-link" href="/results">Results</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/blockchain">Blockchain</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/logout" style="color:var(--danger)"><i
+                                class="bi bi-box-arrow-right"></i> Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="container mt-3">
+        {% for cat, msg in messages %}
+        <div class="alert-vs alert-{{ cat if cat != 'message' else 'info' }}"><i class="bi bi-info-circle"></i> {{ msg
+            }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <div class="page-header">
+        <div class="container">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                <div>
+                    <h1 class="mb-1">Welcome, {{ session.name }}! 👋</h1>
+                    <p class="text-muted-vs mb-0">Voter ID: <span style="color:var(--accent-glow);font-weight:600">{{
+                            session.voter_id }}</span></p>
+                </div>
+                {% if session.has_voted %}
+                <div class="badge-vs badge-success" style="font-size:.85rem;padding:.5rem 1rem">
+                    <i class="bi bi-check-circle-fill"></i> Vote Cast Successfully
+                </div>
+                {% else %}
+                <a href="/vote" class="btn-gold">
+                    <i class="bi bi-ballot-fill"></i> Cast Your Vote Now
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="container py-4">
+        <!-- Status Banner -->
+        {% if session.has_voted %}
+        <div class="glass-card p-4 mb-4"
+            style="background:linear-gradient(135deg,rgba(102,187,106,0.1),rgba(10,22,40,0.8));border-color:rgba(102,187,106,0.3)">
+            <div class="d-flex align-items-center gap-3">
+                <div style="font-size:2.5rem">✅</div>
+                <div>
+                    <h5 style="color:#fff;font-weight:700;margin-bottom:.25rem">Your vote has been recorded!</h5>
+                    <p style="color:var(--text-muted);margin:0;font-size:.9rem">
+                        Your vote is encrypted and permanently stored on the blockchain.
+                        <a href="/blockchain" style="color:var(--accent-glow)">View blockchain ledger →</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="glass-card p-4 mb-4"
+            style="background:linear-gradient(135deg,rgba(255,167,38,0.1),rgba(10,22,40,0.8));border-color:rgba(255,167,38,0.3)">
+            <div class="d-flex align-items-center gap-3">
+                <div style="font-size:2.5rem">🗳️</div>
+                <div class="flex-1">
+                    <h5 style="color:#fff;font-weight:700;margin-bottom:.25rem">You haven't voted yet!</h5>
+                    <p style="color:var(--text-muted);margin:0;font-size:.9rem">Exercise your right. Cast your vote
+                        securely — it takes less than 60 seconds.</p>
+                </div>
+                <a href="/vote" class="btn-gold ms-auto flex-shrink-0">
+                    <i class="bi bi-ballot-fill"></i> Vote Now
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="row g-4">
+            <!-- Profile Card -->
+            <div class="col-lg-4">
+                <div class="card-vs h-100">
+                    <h6
+                        style="color:var(--text-muted);font-size:.75rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:1.5rem">
+                        <i class="bi bi-person-circle me-1"></i>Your Profile
+                    </h6>
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div
+                            style="width:56px;height:56px;background:linear-gradient(135deg,var(--accent),var(--accent-glow));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:700;color:#fff">
+                            {{ session.name[0].upper() }}
+                        </div>
+                        <div>
+                            <div style="color:#fff;font-weight:700;font-size:1rem">{{ session.name }}</div>
+                            <div style="color:var(--text-muted);font-size:.85rem">{{ session.email }}</div>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-column gap-2">
+                        <div class="d-flex justify-content-between align-items-center"
+                            style="padding:.65rem .9rem;background:rgba(10,22,40,0.5);border-radius:8px">
+                            <span style="color:var(--text-muted);font-size:.85rem"><i
+                                    class="bi bi-card-text me-2"></i>Voter ID</span>
+                            <span style="color:#fff;font-weight:600;font-size:.85rem">{{ session.voter_id }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center"
+                            style="padding:.65rem .9rem;background:rgba(10,22,40,0.5);border-radius:8px">
+                            <span style="color:var(--text-muted);font-size:.85rem"><i
+                                    class="bi bi-fingerprint me-2"></i>Aadhaar</span>
+                            <span style="color:#fff;font-weight:600;font-size:.85rem">XXXX-XXXX-{{ session.aadhaar[-4:]
+                                if session.aadhaar else '****' }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center"
+                            style="padding:.65rem .9rem;background:rgba(10,22,40,0.5);border-radius:8px">
+                            <span style="color:var(--text-muted);font-size:.85rem"><i
+                                    class="bi bi-shield-check me-2"></i>Status</span>
+                            <span class="badge-vs badge-success">Verified</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center"
+                            style="padding:.65rem .9rem;background:rgba(10,22,40,0.5);border-radius:8px">
+                            <span style="color:var(--text-muted);font-size:.85rem"><i
+                                    class="bi bi-ballot me-2"></i>Voted</span>
+                            {% if session.has_voted %}
+                            <span class="badge-vs badge-success"><i class="bi bi-check-circle"></i> Yes</span>
+                            {% else %}
+                            <span class="badge-vs badge-warning"><i class="bi bi-clock"></i> Pending</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Candidates List -->
+            <div class="col-lg-8">
+                <div class="card-vs">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6
+                            style="color:var(--text-muted);font-size:.75rem;text-transform:uppercase;letter-spacing:1px;margin:0">
+                            <i class="bi bi-people me-1"></i>Candidates in This Election
+                        </h6>
+                        <a href="/results" style="color:var(--accent-glow);font-size:.8rem">Live Results →</a>
+                    </div>
+                    <div class="row g-3">
+                        {% for c in candidates %}
+                        <div class="col-sm-6">
+                            <div class="d-flex align-items-center gap-3 p-3"
+                                style="background:rgba(10,22,40,0.5);border:1px solid var(--border);border-radius:12px">
+                                <span style="font-size:2rem">{{ c.symbol }}</span>
+                                <div class="flex-1">
+                                    <div style="color:#fff;font-weight:600;font-size:.95rem">{{ c.name }}</div>
+                                    <div style="color:var(--text-muted);font-size:.8rem">{{ c.party }}</div>
+                                </div>
+                                <div class="badge-vs badge-info" style="flex-shrink:0">{{ c.vote_count }}</div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% if not session.has_voted %}
+                    <div class="text-center mt-4">
+                        <a href="/vote" class="btn-primary-vs">
+                            <i class="bi bi-ballot-fill"></i> Proceed to Vote
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="row g-3 mt-2">
+            <div class="col-md-4">
+                <a href="/results" class="d-block card-vs text-decoration-none"
+                    style="text-align:center;padding:1.5rem">
+                    <i class="bi bi-bar-chart-fill"
+                        style="font-size:1.8rem;color:var(--accent-glow);display:block;margin-bottom:.75rem"></i>
+                    <div style="color:#fff;font-weight:600">Election Results</div>
+                    <div style="color:var(--text-muted);font-size:.8rem">View live vote counts</div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="/blockchain" class="d-block card-vs text-decoration-none"
+                    style="text-align:center;padding:1.5rem">
+                    <i class="bi bi-link-45deg"
+                        style="font-size:1.8rem;color:var(--gold);display:block;margin-bottom:.75rem"></i>
+                    <div style="color:#fff;font-weight:600">Blockchain Explorer</div>
+                    <div style="color:var(--text-muted);font-size:.8rem">Verify vote transparency</div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="/logout" class="d-block card-vs text-decoration-none" style="text-align:center;padding:1.5rem">
+                    <i class="bi bi-box-arrow-right"
+                        style="font-size:1.8rem;color:var(--danger);display:block;margin-bottom:.75rem"></i>
+                    <div style="color:#fff;font-weight:600">Logout</div>
+                    <div style="color:var(--text-muted);font-size:.8rem">Sign out securely</div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer mt-5">
+        <div class="container">🗳️ <strong>VoteSphere</strong> · Secured by AI & Blockchain</div>
+            <div class="container mt-1" style="font-size:.8rem;color:var(--text-muted)">Developed By: <a href="mailto:candoanything05@gmail.com" style="color:var(--accent-glow);text-decoration:none">candoanything05@gmail.com</a></div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

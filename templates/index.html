@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VoteSphere — AI & Blockchain Secure Voting System</title>
+  <meta name="description" content="India's most secure digital voting platform powered by AI fraud detection and blockchain technology.">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <div class="brand-icon">🗳️</div>
+      <div>
+        <div class="brand-name">Vote<span>Sphere</span></div>
+        <div style="font-size:0.65rem;color:var(--text-muted);letter-spacing:0.5px;">Election Commission of India</div>
+      </div>
+    </a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" style="color:var(--text)">
+      <i class="bi bi-list" style="font-size:1.5rem"></i>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto align-items-center gap-1">
+        <li class="nav-item"><a class="nav-link active" href="/">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="/verify">Verify Identity</a></li>
+        <li class="nav-item"><a class="nav-link" href="/results">Results</a></li>
+        <li class="nav-item"><a class="nav-link" href="/blockchain">Blockchain</a></li>
+        {% if session.user_id %}
+          <li class="nav-item"><a class="nav-link" href="/dashboard">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link btn-nav-login ms-2" href="/logout">Logout</a></li>
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="/register">Register</a></li>
+          <li class="nav-item"><a class="nav-link btn-nav-login ms-2" href="/login">Login <i class="bi bi-arrow-right"></i></a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- FLASH MESSAGES -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="container mt-3">
+      {% for cat, msg in messages %}
+        <div class="alert-vs alert-{{ cat if cat != 'message' else 'info' }}">
+          <i class="bi bi-{{ 'check-circle' if cat == 'success' else 'exclamation-triangle' if cat == 'warning' else 'x-circle' if cat == 'danger' else 'info-circle' }}"></i>
+          {{ msg }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-6">
+        <div class="hero-badge">
+          <span class="live-dot"></span>
+          Secured by AI + Blockchain
+        </div>
+        <h1 class="hero-title">
+          India's Most <br>
+          <span class="highlight">Secure Digital</span><br>
+          Voting Platform
+        </h1>
+        <p class="hero-subtitle">
+          VoteSphere combines Aadhaar-based identity verification, AI-powered fraud detection,
+          and an immutable blockchain ledger to ensure every vote counts — once.
+        </p>
+        <div class="hero-cta">
+          <a href="/verify" class="btn-primary-vs">
+            <i class="bi bi-shield-check"></i> Verify & Vote
+          </a>
+          <a href="/blockchain" class="btn-outline-vs">
+            <i class="bi bi-link-45deg"></i> View Blockchain
+          </a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-item">
+            <div class="stat-value">{{ total_voters }}</div>
+            <div class="stat-label">Registered Voters</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">{{ votes_cast }}</div>
+            <div class="stat-label">Votes Cast</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">100%</div>
+            <div class="stat-label">Tamper Proof</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6 d-none d-lg-flex justify-content-center">
+        <div class="hero-graphic">
+          <div class="orbit orbit-1"><div class="orbit-dot"></div></div>
+          <div class="orbit orbit-2"><div class="orbit-dot" style="background:var(--gold);box-shadow:0 0 10px var(--gold)"></div></div>
+          <div class="shield-core">🛡️</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section" style="background:var(--surface)">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-label">Process</div>
+      <h2 class="section-title">How VoteSphere Works</h2>
+      <p class="section-sub mx-auto">A transparent, three-step process designed for maximum security and accessibility.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4 fade-in">
+        <div class="step-card h-100">
+          <div class="step-number">01</div>
+          <div class="feature-icon" style="background:rgba(21,101,192,0.15)">🪪</div>
+          <h5 style="color:#fff;font-weight:700;margin-bottom:.5rem">Identity Verification</h5>
+          <p style="color:var(--text-muted);font-size:.9rem">Enter your Aadhaar + Voter ID. We verify your identity via OTP sent to your registered mobile number.</p>
+        </div>
+      </div>
+      <div class="col-md-4 fade-in-1">
+        <div class="step-card h-100">
+          <div class="step-number">02</div>
+          <div class="feature-icon" style="background:rgba(255,215,0,0.1)">🤖</div>
+          <h5 style="color:#fff;font-weight:700;margin-bottom:.5rem">AI Fraud Screening</h5>
+          <p style="color:var(--text-muted);font-size:.9rem">Our Isolation Forest AI model analyzes voting patterns in real-time to detect and flag suspicious activity.</p>
+        </div>
+      </div>
+      <div class="col-md-4 fade-in-2">
+        <div class="step-card h-100">
+          <div class="step-number">03</div>
+          <div class="feature-icon" style="background:rgba(102,187,106,0.1)">⛓️</div>
+          <h5 style="color:#fff;font-weight:700;margin-bottom:.5rem">Blockchain Storage</h5>
+          <p style="color:var(--text-muted);font-size:.9rem">Your vote is encrypted and recorded as an immutable block on our SHA-256 blockchain — permanently transparent.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CANDIDATES PREVIEW -->
+{% if candidates %}
+<section class="section">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div>
+        <div class="section-label">Candidates</div>
+        <h2 class="section-title mb-0">Current Election</h2>
+      </div>
+      <a href="/results" class="btn-outline-vs" style="padding:.5rem 1rem;font-size:.85rem">
+        View Results <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+    <div class="row g-3">
+      {% for c in candidates %}
+      <div class="col-md-3 col-6 fade-in-{{ loop.index0 }}">
+        <div class="candidate-card text-center" style="cursor:default">
+          <span class="candidate-symbol">{{ c.symbol }}</span>
+          <div class="candidate-name">{{ c.name }}</div>
+          <div class="candidate-party mb-2">{{ c.party }}</div>
+          <div class="badge-vs badge-info">{{ c.vote_count }} votes</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- SECURITY FEATURES -->
+<section class="section" style="background:var(--surface)">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-label">Security</div>
+      <h2 class="section-title">Built for Maximum Trust</h2>
+    </div>
+    <div class="row g-4">
+      {% set features = [
+        ('🔐','Bcrypt Password Hashing','Military-grade one-way password encryption'),
+        ('🪪','Aadhaar + Voter ID','Dual government ID verification layer'),
+        ('☝️','One Person, One Vote','Mathematically enforced single-vote guarantee'),
+        ('⛓️','Immutable Blockchain','SHA-256 chained votes that cannot be altered'),
+        ('🤖','AI Fraud Detection','Isolation Forest detects unusual voting behaviour'),
+        ('👁️','Admin Monitoring','Real-time surveillance of all election activity'),
+      ] %}
+      {% for icon, title, desc in features %}
+      <div class="col-md-4 col-6">
+        <div class="card-vs d-flex gap-3" style="padding:1.25rem">
+          <div style="font-size:1.5rem">{{ icon }}</div>
+          <div>
+            <div style="color:#fff;font-weight:600;font-size:.95rem;margin-bottom:.25rem">{{ title }}</div>
+            <div style="color:var(--text-muted);font-size:.8rem">{{ desc }}</div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="section-sm">
+  <div class="container text-center">
+    <div class="glass-card p-5" style="max-width:700px;margin:0 auto;background:linear-gradient(135deg,rgba(21,101,192,0.1),rgba(10,22,40,0.8))">
+      <h2 class="section-title mb-2">Ready to Cast Your Vote?</h2>
+      <p style="color:var(--text-muted);margin-bottom:2rem">Complete identity verification and cast your vote securely in under 2 minutes.</p>
+      <a href="/verify" class="btn-primary-vs me-3">
+        <i class="bi bi-shield-check"></i> Start Verification
+      </a>
+      <a href="/login" class="btn-outline-vs">Already Registered? Login</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="mb-2">🗳️ <strong>VoteSphere</strong> — AI & Blockchain Based Secure Voting System</div>
+    <div>Built for Election Commission of India · Powered by Flask + Python · Blockchain Secured</div>
+    <div class="mt-2" style="font-size:.75rem">⚠️ This is a college project prototype. Not for official use.</div>
+  </div>
+        <div class="container mt-1" style="font-size:.8rem;color:var(--text-muted)">Developed By: <a href="mailto:candoanything05@gmail.com" style="color:var(--accent-glow);text-decoration:none">candoanything05@gmail.com</a></div>
+    </footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

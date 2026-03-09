@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cast Your Vote — VoteSphere</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <div class="brand-icon">🗳️</div>
+                <div>
+                    <div class="brand-name">Vote<span>Sphere</span></div>
+                </div>
+            </a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto gap-1">
+                    <li class="nav-item"><a class="nav-link" href="/dashboard">Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/logout" style="color:var(--danger)">Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="container mt-3">
+        {% for cat, msg in messages %}
+        <div class="alert-vs alert-{{ cat if cat != 'message' else 'info' }}"><i class="bi bi-info-circle"></i> {{ msg
+            }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <div class="page-header">
+        <div class="container">
+            <div class="d-flex align-items-center gap-3">
+                <div style="font-size:2rem">🗳️</div>
+                <div>
+                    <h1 class="mb-0">Cast Your Vote</h1>
+                    <p class="text-muted-vs mb-0">This action is permanent and cannot be undone. Choose wisely.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+
+                <!-- Warning banner -->
+                <div class="alert-vs alert-warning mb-4">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <div>
+                        <strong>Important:</strong> You can only vote once. Your vote will be encrypted and added to the
+                        blockchain permanently.
+                        Your identity remains anonymous — only a cryptographic hash is stored.
+                    </div>
+                </div>
+
+                <form method="POST" action="/vote" id="vote-form" onsubmit="return confirmVote()">
+                    <div class="card-vs mb-4">
+                        <h5 style="color:#fff;font-weight:700;margin-bottom:.5rem">Select Your Candidate</h5>
+                        <p style="color:var(--text-muted);font-size:.9rem;margin-bottom:1.5rem">Click on a candidate to
+                            select them, then confirm your vote below.</p>
+
+                        <div class="row g-3" id="candidates-grid">
+                            {% for c in candidates %}
+                            <div class="col-md-6">
+                                <label class="candidate-card" for="cand-{{ c.id }}" id="card-{{ c.id }}">
+                                    <input type="radio" name="candidate_id" value="{{ c.id }}" id="cand-{{ c.id }}"
+                                        style="position:absolute;opacity:0" required
+                                        onchange="selectCandidate({{ c.id }})">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <span style="font-size:2.5rem">{{ c.symbol }}</span>
+                                        <div class="flex-1">
+                                            <div class="candidate-name">{{ c.name }}</div>
+                                            <div class="candidate-party">{{ c.party }}</div>
+                                            {% if c.description %}
+                                            <div style="font-size:.78rem;color:var(--text-muted);margin-top:.3rem">{{
+                                                c.description }}</div>
+                                            {% endif %}
+                                        </div>
+                                        <div id="check-{{ c.id }}"
+                                            style="width:24px;height:24px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s">
+                                            <i class="bi bi-check2" style="color:#fff;font-size:.8rem;display:none"
+                                                id="chk-icon-{{ c.id }}"></i>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Selected candidate preview -->
+                    <div id="selection-preview" class="glass-card p-3 mb-4"
+                        style="display:none;border-color:rgba(255,215,0,0.3);background:rgba(255,215,0,0.05)">
+                        <div class="d-flex align-items-center gap-3">
+                            <span style="font-size:1.5rem">✅</span>
+                            <div>
+                                <div style="color:var(--gold);font-weight:600;font-size:.85rem;">YOUR SELECTION</div>
+                                <div style="color:#fff;font-weight:700;font-size:1rem" id="selected-name">—</div>
+                                <div style="color:var(--text-muted);font-size:.85rem" id="selected-party">—</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Blockchain info -->
+                    <div class="card-vs mb-4" style="border-color:var(--border-accent)">
+                        <h6 style="color:#fff;font-weight:700;margin-bottom:.75rem">
+                            <i class="bi bi-shield-lock text-accent me-2"></i>Blockchain Security
+                        </h6>
+                        <div class="row g-2">
+                            <div class="col-sm-4">
+                                <div
+                                    style="background:rgba(10,22,40,0.5);border-radius:8px;padding:.75rem;text-align:center">
+                                    <div style="color:var(--accent-glow);font-size:.75rem;font-weight:600">ENCRYPTION
+                                    </div>
+                                    <div style="color:#fff;font-weight:700;">SHA-256</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div
+                                    style="background:rgba(10,22,40,0.5);border-radius:8px;padding:.75rem;text-align:center">
+                                    <div style="color:var(--gold);font-size:.75rem;font-weight:600">ANONYMITY</div>
+                                    <div style="color:#fff;font-weight:700;">Hash Only</div>
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div
+                                    style="background:rgba(10,22,40,0.5);border-radius:8px;padding:.75rem;text-align:center">
+                                    <div style="color:var(--success);font-size:.75rem;font-weight:600">IMMUTABLE</div>
+                                    <div style="color:#fff;font-weight:700;">Yes ✓</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-gold w-100" id="btn-vote" style="font-size:1.05rem;padding:1rem">
+                        <i class="bi bi-ballot-fill"></i> Cast Vote & Record on Blockchain
+                    </button>
+                    <p class="text-center mt-2" style="color:var(--text-muted);font-size:.8rem">
+                        <i class="bi bi-lock-fill"></i> Your vote is anonymous. Only a cryptographic hash of your
+                        identity is stored.
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirm-modal"
+        style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;align-items:center;justify-content:center;">
+        <div class="glass-card p-4"
+            style="max-width:420px;width:90%;text-align:center;margin:auto;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)">
+            <div style="font-size:3rem;margin-bottom:1rem">🗳️</div>
+            <h5 style="color:#fff;font-weight:700;margin-bottom:.5rem">Confirm Your Vote</h5>
+            <p style="color:var(--text-muted);font-size:.9rem;margin-bottom:.5rem">You are about to vote for:</p>
+            <div
+                style="background:rgba(21,101,192,0.15);border:1px solid var(--border-accent);border-radius:12px;padding:1rem;margin-bottom:1.5rem">
+                <div style="font-size:1.5rem" id="modal-symbol">🗳️</div>
+                <div style="color:#fff;font-weight:700;font-size:1.1rem" id="modal-name">—</div>
+                <div style="color:var(--text-muted);font-size:.85rem" id="modal-party">—</div>
+            </div>
+            <p style="color:var(--warning);font-size:.8rem;margin-bottom:1.5rem">⚠️ This action is permanent and cannot
+                be reversed.</p>
+            <div class="d-flex gap-2">
+                <button class="btn-outline-vs flex-1" onclick="closeModal()" id="btn-cancel">Cancel</button>
+                <button class="btn-gold flex-1" onclick="submitVote()" id="btn-confirm">✓ Confirm Vote</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer mt-5">
+        <div class="container">🗳️ <strong>VoteSphere</strong> · Secured by AI &amp; Blockchain</div>
+        <div class="container mt-1" style="font-size:.8rem;color:var(--text-muted)">Developed By: <a
+                href="mailto:candoanything05@gmail.com"
+                style="color:var(--accent-glow);text-decoration:none">candoanything05@gmail.com</a></div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const candidateData = {
+    {% for c in candidates %}
+        '{{ c.id }}': { name: '{{ c.name }}', party: '{{ c.party }}', symbol: '{{ c.symbol }}' },
+        {% endfor %}
+  };
+
+        function selectCandidate(id) {
+            // Reset all cards
+            document.querySelectorAll('.candidate-card').forEach(el => el.classList.remove('selected'));
+            document.querySelectorAll('[id^="check-"]').forEach(el => {
+                el.style.borderColor = 'var(--border)';
+                el.style.background = 'transparent';
+            });
+            document.querySelectorAll('[id^="chk-icon-"]').forEach(el => el.style.display = 'none');
+
+            // Highlight selected
+            document.getElementById('card-' + id).classList.add('selected');
+            const chk = document.getElementById('check-' + id);
+            chk.style.borderColor = 'var(--gold)';
+            chk.style.background = 'var(--gold)';
+            document.getElementById('chk-icon-' + id).style.display = 'block';
+
+            // Preview
+            const cand = candidateData[id];
+            document.getElementById('selected-name').textContent = cand.name;
+            document.getElementById('selected-party').textContent = cand.party;
+            document.getElementById('selection-preview').style.display = 'flex';
+        }
+
+        function confirmVote() {
+            const selected = document.querySelector('input[name="candidate_id"]:checked');
+            if (!selected) { alert('Please select a candidate first!'); return false; }
+            const cand = candidateData[String(selected.value)];
+            if (!cand) { alert('Error reading candidate data. Please refresh and try again.'); return false; }
+            document.getElementById('modal-name').textContent = cand.name;
+            document.getElementById('modal-party').textContent = cand.party;
+            document.getElementById('modal-symbol').textContent = cand.symbol;
+            const modal = document.getElementById('confirm-modal');
+            modal.style.display = 'flex';
+            return false;
+        }
+
+        function closeModal() {
+            document.getElementById('confirm-modal').style.display = 'none';
+        }
+
+        function submitVote() {
+            document.getElementById('btn-confirm').disabled = true;
+            document.getElementById('btn-cancel').disabled = true;
+            document.getElementById('btn-confirm').innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Submitting...';
+            document.getElementById('vote-form').onsubmit = null;
+            document.getElementById('vote-form').submit();
+        }
+    </script>
+</body>
+
+</html>

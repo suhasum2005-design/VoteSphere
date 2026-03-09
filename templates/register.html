@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register — VoteSphere</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <div class="brand-icon">🗳️</div>
+                <div>
+                    <div class="brand-name">Vote<span>Sphere</span></div>
+                </div>
+            </a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto gap-1">
+                    <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/login">Login</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="container mt-3">
+        {% for cat, msg in messages %}
+        <div class="alert-vs alert-{{ cat if cat != 'message' else 'info' }}"><i class="bi bi-info-circle"></i> {{ msg
+            }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <div class="page-header">
+        <div class="container">
+            <h1><i class="bi bi-person-plus me-2" style="color:var(--accent-glow)"></i>Voter Registration</h1>
+            <p class="text-muted-vs mb-0">Step 2 of 3 — Create your VoteSphere account</p>
+        </div>
+    </div>
+
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <div class="glass-card p-4">
+                    <div class="alert-vs alert-success mb-4">
+                        <i class="bi bi-shield-check"></i>
+                        <div>Identity verified successfully! Complete your registration below.</div>
+                    </div>
+
+                    <form method="POST" action="/register" id="reg-form">
+                        <div class="form-group">
+                            <label class="form-label">Full Name *</label>
+                            <input type="text" class="form-control-vs" name="name" id="reg-name"
+                                placeholder="As per Aadhaar card" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email Address *</label>
+                            <input type="email" class="form-control-vs" name="email" id="reg-email"
+                                placeholder="your@email.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Password *</label>
+                            <div style="position:relative">
+                                <input type="password" class="form-control-vs" name="password" id="reg-password"
+                                    placeholder="Minimum 8 characters" required minlength="8"
+                                    style="padding-right:3rem">
+                                <button type="button" onclick="togglePwd()"
+                                    style="position:absolute;right:.8rem;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer">
+                                    <i class="bi bi-eye" id="eye-icon"></i>
+                                </button>
+                            </div>
+                            <!-- Password strength -->
+                            <div class="progress-vs mt-2">
+                                <div class="progress-bar-vs" id="pwd-strength" style="width:0%"></div>
+                            </div>
+                            <div style="font-size:.75rem;color:var(--text-muted);margin-top:.3rem" id="pwd-hint">Enter a
+                                strong password</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Aadhaar Number</label>
+                            <input type="text" class="form-control-vs" value="{{ aadhaar }}" readonly
+                                style="background:rgba(21,101,192,0.08);border-color:var(--border-accent);cursor:not-allowed">
+                            <div style="font-size:.75rem;color:var(--text-muted);margin-top:.3rem"><i
+                                    class="bi bi-lock-fill"></i> Pre-filled from identity verification</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Voter ID</label>
+                            <input type="text" class="form-control-vs" value="{{ voter_id }}" readonly
+                                style="background:rgba(21,101,192,0.08);border-color:var(--border-accent);cursor:not-allowed">
+                        </div>
+                        <hr class="divider">
+                        <div class="form-group mb-3" style="display:flex;gap:.75rem;align-items:flex-start">
+                            <input type="checkbox" id="terms" required
+                                style="margin-top:4px;accent-color:var(--accent)">
+                            <label for="terms" style="font-size:.85rem;color:var(--text-muted);cursor:pointer">
+                                I confirm that the information provided is accurate and I agree to the
+                                <a href="#" style="color:var(--accent-glow)">Terms of Service</a> and
+                                <a href="#" style="color:var(--accent-glow)">Privacy Policy</a>.
+                            </label>
+                        </div>
+                        <button type="submit" class="btn-primary-vs w-100">
+                            <i class="bi bi-person-check"></i> Complete Registration
+                        </button>
+                    </form>
+
+                    <p class="text-center mt-3" style="font-size:.85rem;color:var(--text-muted)">
+                        Already have an account? <a href="/login" style="color:var(--accent-glow)">Login here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer mt-5">
+        <div class="container">🗳️ <strong>VoteSphere</strong> · Secured by AI & Blockchain</div>
+            <div class="container mt-1" style="font-size:.8rem;color:var(--text-muted)">Developed By: <a href="mailto:candoanything05@gmail.com" style="color:var(--accent-glow);text-decoration:none">candoanything05@gmail.com</a></div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function togglePwd() {
+            const inp = document.getElementById('reg-password');
+            const ico = document.getElementById('eye-icon');
+            inp.type = inp.type === 'password' ? 'text' : 'password';
+            ico.className = inp.type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash';
+        }
+
+        document.getElementById('reg-password').addEventListener('input', function () {
+            const v = this.value;
+            let score = 0;
+            if (v.length >= 8) score += 25;
+            if (/[A-Z]/.test(v)) score += 25;
+            if (/[0-9]/.test(v)) score += 25;
+            if (/[^A-Za-z0-9]/.test(v)) score += 25;
+            const bar = document.getElementById('pwd-strength');
+            const hint = document.getElementById('pwd-hint');
+            bar.style.width = score + '%';
+            if (score <= 25) { bar.style.background = 'var(--danger)'; hint.textContent = 'Weak password'; }
+            else if (score <= 50) { bar.style.background = 'var(--warning)'; hint.textContent = 'Fair password'; }
+            else if (score <= 75) { bar.style.background = 'var(--info)'; hint.textContent = 'Good password'; }
+            else { bar.style.background = 'var(--success)'; hint.textContent = 'Strong password ✓'; }
+        });
+    </script>
+</body>
+
+</html>

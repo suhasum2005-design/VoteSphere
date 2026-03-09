@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blockchain Explorer — VoteSphere</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <div class="brand-icon">🗳️</div>
+                <div>
+                    <div class="brand-name">Vote<span>Sphere</span></div>
+                </div>
+            </a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto gap-1">
+                    <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/blockchain">Blockchain</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/results">Results</a></li>
+                    {% if session.user_id %}
+                    <li class="nav-item"><a class="nav-link btn-nav-login ms-2" href="/logout">Logout</a></li>
+                    {% else %}
+                    <li class="nav-item"><a class="nav-link btn-nav-login ms-2" href="/login">Login</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="page-header">
+        <div class="container">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                <div>
+                    <h1 class="mb-1">⛓️ Blockchain Explorer</h1>
+                    <p class="text-muted-vs mb-0">View every vote block — transparent, immutable, tamper-proof</p>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="badge-vs {% if is_valid %}badge-success{% else %}badge-danger{% endif %}"
+                        style="font-size:.85rem;padding:.5rem 1rem">
+                        <i class="bi bi-{% if is_valid %}shield-check{% else %}shield-x{% endif %}"></i>
+                        Chain {% if is_valid %}Valid{% else %}INVALID{% endif %}
+                    </div>
+                    <div class="badge-vs badge-info" style="font-size:.85rem;padding:.5rem 1rem">
+                        {{ chain|length }} blocks
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container py-4">
+        <!-- Stats Row -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:rgba(21,101,192,0.15)">⛓️</div>
+                    <div>
+                        <div class="stat-card-value">{{ chain|length }}</div>
+                        <div class="stat-card-label">Total Blocks</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:rgba(102,187,106,0.15)">🗳️</div>
+                    <div>
+                        <div class="stat-card-value">{{ [chain|length - 1, 0]|max }}</div>
+                        <div class="stat-card-label">Votes Recorded</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background:rgba(255,215,0,0.1)">🔐</div>
+                    <div>
+                        <div class="stat-card-value">SHA-256</div>
+                        <div class="stat-card-label">Hashing Algorithm</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <div class="stat-icon"
+                        style="background:{% if is_valid %}rgba(102,187,106,0.15){% else %}rgba(239,83,80,0.15){% endif %}">
+                        {% if is_valid %}✅{% else %}❌{% endif %}
+                    </div>
+                    <div>
+                        <div class="stat-card-value"
+                            style="font-size:1.2rem;color:{% if is_valid %}var(--success){% else %}var(--danger){% endif %}">
+                            {% if is_valid %}Valid{% else %}Invalid{% endif %}
+                        </div>
+                        <div class="stat-card-label">Chain Integrity</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="card-vs mb-4">
+            <div class="d-flex gap-2">
+                <input type="text" id="block-search" class="form-control-vs flex-1"
+                    placeholder="🔍 Search by block number, vote, or hash...">
+                <button class="btn-outline-vs" onclick="filterBlocks()"
+                    style="flex-shrink:0;padding:.7rem 1.2rem">Search</button>
+                <button class="btn-outline-vs" onclick="clearSearch()"
+                    style="flex-shrink:0;padding:.7rem 1.2rem">Clear</button>
+            </div>
+        </div>
+
+        <!-- Blockchain Blocks -->
+        <div id="blocks-container">
+            {% for block in chain|reverse %}
+            <div class="block-card {{ 'genesis' if block.block_index == 0 else '' }}"
+                data-block="{{ block.block_index }}" data-vote="{{ block.vote }}" data-hash="{{ block.hash }}">
+                <div class="row align-items-start g-3">
+                    <div class="col-auto">
+                        <div
+                            style="width:56px;height:56px;border-radius:12px;background:{% if block.block_index == 0 %}rgba(255,215,0,0.15){% else %}rgba(21,101,192,0.15){% endif %};display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:700;color:{% if block.block_index == 0 %}var(--gold){% else %}var(--accent-glow){% endif %}">
+                            #{{ block.block_index }}
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="row g-2">
+                            <div class="col-lg-6">
+                                <div
+                                    style="color:var(--text-muted);font-size:.7rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:.3rem">
+                                    Vote Data</div>
+                                <div style="color:#fff;font-weight:600;font-size:.9rem">
+                                    {% if block.block_index == 0 %}
+                                    <span class="badge-vs badge-gold">🌟 Genesis Block</span>
+                                    {% else %}
+                                    {{ block.vote }}
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div
+                                    style="color:var(--text-muted);font-size:.7rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:.3rem">
+                                    Timestamp</div>
+                                <div style="color:var(--text-muted);font-size:.85rem">{{ block.timestamp }}</div>
+                            </div>
+                            <div class="col-12">
+                                <div
+                                    style="color:var(--text-muted);font-size:.7rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:.3rem">
+                                    Block Hash</div>
+                                <div class="block-hash">{{ block.hash }}</div>
+                            </div>
+                            <div class="col-12">
+                                <div
+                                    style="color:var(--text-muted);font-size:.7rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:.3rem">
+                                    Previous Hash</div>
+                                <div class="block-hash" style="opacity:.6">{{ block.previous_hash }}</div>
+                            </div>
+                            {% if block.block_index > 0 %}
+                            <div class="col-12">
+                                <div
+                                    style="color:var(--text-muted);font-size:.7rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:.3rem">
+                                    Voter Hash (Anonymized)</div>
+                                <div class="block-hash" style="color:rgba(102,187,106,0.8)">{{ block.voter_hash }}</div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% if loop.index < chain|length %} <div class="col-12 text-center"
+                        style="color:var(--border-accent);font-size:1.2rem">↑
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if chain|length == 1 %}
+    <div class="text-center py-5" style="color:var(--text-muted)">
+        <i class="bi bi-link-45deg"
+            style="font-size:3rem;display:block;margin-bottom:.75rem;color:var(--accent-glow)"></i>
+        <h5 style="color:#fff">Only the Genesis Block exists</h5>
+        <p>No votes have been cast yet. The blockchain will grow with each vote.</p>
+        <a href="/vote" class="btn-primary-vs">Cast First Vote</a>
+    </div>
+    {% endif %}
+    </div>
+
+    <footer class="footer mt-5">
+        <div class="container">🗳️ <strong>VoteSphere</strong> · Secured by AI & Blockchain</div>
+            <div class="container mt-1" style="font-size:.8rem;color:var(--text-muted)">Developed By: <a href="mailto:candoanything05@gmail.com" style="color:var(--accent-glow);text-decoration:none">candoanything05@gmail.com</a></div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function filterBlocks() {
+            const q = document.getElementById('block-search').value.toLowerCase();
+            document.querySelectorAll('.block-card').forEach(card => {
+                const txt = card.getAttribute('data-block') + card.getAttribute('data-vote') + card.getAttribute('data-hash');
+                card.style.display = txt.toLowerCase().includes(q) ? 'block' : 'none';
+            });
+        }
+        function clearSearch() {
+            document.getElementById('block-search').value = '';
+            document.querySelectorAll('.block-card').forEach(c => c.style.display = 'block');
+        }
+        document.getElementById('block-search').addEventListener('keyup', e => { if (e.key === 'Enter') filterBlocks(); });
+    </script>
+</body>
+
+</html>

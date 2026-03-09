@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vote Confirmed — VoteSphere</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .confetti-bg {
+            background: radial-gradient(ellipse at 50% 0%, rgba(102, 187, 106, 0.12) 0%, transparent 60%);
+        }
+
+        .checkmark-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #43a047, var(--success));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin: 0 auto 1.5rem;
+            box-shadow: 0 0 40px rgba(102, 187, 106, 0.4);
+            animation: pop .5s ease;
+        }
+
+        @keyframes pop {
+            from {
+                transform: scale(0)
+            }
+
+            to {
+                transform: scale(1)
+            }
+        }
+    </style>
+</head>
+
+<body class="confetti-bg">
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <div class="brand-icon">🗳️</div>
+                <div>
+                    <div class="brand-name">Vote<span>Sphere</span></div>
+                </div>
+            </a>
+        </div>
+    </nav>
+
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                <div class="glass-card p-5 text-center">
+                    <div class="checkmark-circle">✓</div>
+                    <h2
+                        style="color:#fff;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:2.5rem;margin-bottom:.5rem">
+                        Vote Cast Successfully!
+                    </h2>
+                    <p style="color:var(--text-muted);font-size:1.05rem;margin-bottom:2rem">
+                        Your vote has been encrypted with SHA-256 and permanently stored on the VoteSphere blockchain.
+                        Your identity remains completely anonymous.
+                    </p>
+
+                    <!-- Block Hash -->
+                    <div
+                        style="background:rgba(21,101,192,0.1);border:1px solid var(--border-accent);border-radius:var(--radius);padding:1.25rem;margin-bottom:2rem;text-align:left">
+                        <div
+                            style="color:var(--text-muted);font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:.5rem">
+                            <i class="bi bi-link-45deg me-1" style="color:var(--accent-glow)"></i>Blockchain Block Hash
+                        </div>
+                        <div class="block-hash">{{ block_hash }}</div>
+                        <div style="color:var(--text-muted);font-size:.75rem;margin-top:.5rem">
+                            Keep this hash as proof of your vote. You can verify it in the Blockchain Explorer.
+                        </div>
+                    </div>
+
+                    <!-- Checkmarks -->
+                    <div class="d-flex flex-column gap-2 mb-4 text-start">
+                        {% for item in ['Vote recorded on blockchain','Identity hash anonymized','Duplicate vote
+                        prevention active','Election tally updated'] %}
+                        <div class="d-flex align-items-center gap-2" style="color:var(--text-muted);font-size:.9rem">
+                            <i class="bi bi-check-circle-fill text-success"></i> {{ item }}
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="d-flex gap-3 justify-content-center flex-wrap">
+                        <a href="/results" class="btn-primary-vs"><i class="bi bi-bar-chart-fill"></i> View Results</a>
+                        <a href="/blockchain" class="btn-outline-vs"><i class="bi bi-link-45deg"></i> Verify on
+                            Blockchain</a>
+                        <a href="/dashboard" class="btn-outline-vs"><i class="bi bi-house"></i> Dashboard</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer mt-5">
+        <div class="container">🗳️ <strong>VoteSphere</strong> · Secured by AI &amp; Blockchain</div>
+        <div class="container mt-1" style="font-size:.8rem;color:var(--text-muted)">Developed By: <a
+                href="mailto:candoanything05@gmail.com"
+                style="color:var(--accent-glow);text-decoration:none">candoanything05@gmail.com</a></div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
